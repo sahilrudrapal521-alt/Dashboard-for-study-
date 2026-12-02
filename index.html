@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Analytics Dashboard</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Icons (Phosphor Icons) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        /* Sidebar transition */
+        #sidebar {
+            transition: transform 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-hidden">
+
+    <div class="flex h-screen w-full">
+
+        <!-- Mobile overlay -->
+        <div id="mobile-overlay" class="fixed inset-0 bg-slate-900/50 z-20 hidden md:hidden" onclick="toggleSidebar()"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 w-64 bg-slate-900 text-slate-300 transform -translate-x-full md:relative md:translate-x-0 flex flex-col h-full border-r border-slate-800">
+            <!-- Logo area -->
+            <div class="flex items-center justify-center h-16 border-b border-slate-800 px-6">
+                <div class="flex items-center gap-2 text-white font-bold text-xl tracking-tight w-full">
+                    <i class="ph ph-chart-polar text-brand-500 text-2xl"></i>
+                    <span>Dash<span class="text-brand-500">Board</span></span>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <div class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                <p class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 mt-4">Main</p>
+                <a href="#" class="flex items-center gap-3 px-3 py-2 bg-brand-600 text-white rounded-lg transition-colors">
+                    <i class="ph ph-squares-four text-lg"></i>
+                    <span class="font-medium">Overview</span>
+                </a>
+                <a href="#" class="flex items-center gap-3 px-3 py-2 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
+                    <i class="ph ph-trend-up text-lg"></i>
+                    <span class="font-medium">Analytics</span>
+                </a>
+                <a href="#" class="flex items-center gap-3 px-3 py-2 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
+                    <i class="ph ph-users text-lg"></i>
+                    <span class="font-medium">Audience</span>
+                </a>
+                
+                <p class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 mt-6">Management</p>
+                <a href="#" class="flex items-center gap-3 px-3 py-2 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
+                    <i class="ph ph-receipt text-lg"></i>
+                    <span class="font-medium">Transactions</span>
+                </a>
+                <a href="#" class="flex items-center gap-3 px-3 py-2 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
+                    <i class="ph ph-gear text-lg"></i>
+                    <span class="font-medium">Settings</span>
+                </a>
+            </div>
+
+            <!-- User profile summary at bottom of sidebar -->
+            <div class="border-t border-slate-800 p-4">
+                <div class="flex items-center gap-3">
+                    <img src="https://placehold.co/100x100/3b82f6/ffffff?text=AD" alt="Admin" class="w-10 h-10 rounded-full border border-slate-700">
+                    <div>
+                        <p class="text-sm font-medium text-white">Admin User</p>
+                        <p class="text-xs text-slate-500">admin@dashboard.com</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="flex-1 flex flex-col h-screen overflow-hidden relative">
+            
+            <!-- Top Header -->
+            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 lg:px-8 z-10">
+                <div class="flex items-center gap-4">
+                    <!-- Mobile Menu Button -->
+                    <button onclick="toggleSidebar()" class="md:hidden text-slate-500 hover:text-slate-700 focus:outline-none">
+                        <i class="ph ph-list text-2xl"></i>
+                    </button>
+                    
+                    <!-- Search bar -->
+                    <div class="relative hidden sm:block w-64">
+                        <i class="ph ph-magnifying-glass absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" placeholder="Search..." class="w-full pl-10 pr-4 py-2 bg-slate-100 border-transparent rounded-lg text-sm focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200 transition-all outline-none">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 sm:gap-5">
+                    <button class="relative text-slate-500 hover:text-brand-600 transition-colors">
+                        <i class="ph ph-bell text-xl"></i>
+                        <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+                    </button>
+                    <div class="h-8 w-px bg-slate-200 mx-1"></div>
+                    <button class="flex items-center gap-2 text-sm font-medium text-slate-700 hover:text-brand-600 transition-colors">
+                        <span class="hidden sm:inline-block">Export</span>
+                        <i class="ph ph-download-simple text-lg"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Scrollable Body -->
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-slate-50 p-4 lg:p-8">
+                
+                <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-900">Dashboard Overview</h1>
+                        <p class="text-sm text-slate-500 mt-1">Welcome back, here's what's happening today.</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-slate-600 bg-white border border-slate-200 px-3 py-2 rounded-lg shadow-sm">
+                        <i class="ph ph-calendar-blank"></i>
+                        <span>Last 30 Days</span>
+                        <i class="ph ph-caret-down ml-2"></i>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 mb-8">
+                    <!-- Stat Card 1 -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-medium text-slate-500">Total Users</p>
+                                <h3 class="text-2xl font-bold text-slate-900 mt-1">84,392</h3>
+                            </div>
+                            <div class="p-2 bg-brand-50 rounded-lg text-brand-600">
+                                <i class="ph ph-users-three text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm">
+                            <span class="text-emerald-600 flex items-center font-medium">
+                                <i class="ph ph-trend-up mr-1"></i> +12.5%
+                            </span>
+                            <span class="text-slate-400 ml-2">vs last month</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Stat Card 2 -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-medium text-slate-500">Total Revenue</p>
+                                <h3 class="text-2xl font-bold text-slate-900 mt-1">$45,231.89</h3>
+                            </div>
+                            <div class="p-2 bg-emerald-50 rounded-lg text-emerald-600">
+                                <i class="ph ph-currency-dollar text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm">
+                            <span class="text-emerald-600 flex items-center font-medium">
+                                <i class="ph ph-trend-up mr-1"></i> +8.2%
+                            </span>
+                            <span class="text-slate-400 ml-2">vs last month</span>
+                        </div>
+                    </div>
+
+                    <!-- Stat Card 3 -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-medium text-slate-500">Active Sessions</p>
+                                <h3 class="text-2xl font-bold text-slate-900 mt-1">3,492</h3>
+                            </div>
+                            <div class="p-2 bg-purple-50 rounded-lg text-purple-600">
+                                <i class="ph ph-activity text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm">
+                            <span class="text-rose-600 flex items-center font-medium">
+                                <i class="ph ph-trend-down mr-1"></i> -2.4%
+                            </span>
+                            <span class="text-slate-400 ml-2">vs last month</span>
+                        </div>
+                    </div>
+
+                    <!-- Stat Card 4 -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-medium text-slate-500">Bounce Rate</p>
+                                <h3 class="text-2xl font-bold text-slate-900 mt-1">42.3%</h3>
+                            </div>
+                            <div class="p-2 bg-amber-50 rounded-lg text-amber-600">
+                                <i class="ph ph-arrows-out-line-horizontal text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm">
+                            <span class="text-emerald-600 flex items-center font-medium">
+                                <i class="ph ph-trend-up mr-1"></i> -5.1%
+                            </span>
+                            <span class="text-slate-400 ml-2">vs last month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Main Chart (Line) -->
+                    <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-semibold text-slate-900">Revenue Overview</h2>
+                            <button class="text-slate-400 hover:text-brand-600 transition-colors"><i class="ph ph-dots-three text-2xl"></i></button>
+                        </div>
+                        <div class="relative h-72 w-full">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Secondary Chart (Doughnut) -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-semibold text-slate-900">Traffic Sources</h2>
+                            <button class="text-slate-400 hover:text-brand-600 transition-colors"><i class="ph ph-dots-three text-2xl"></i></button>
+                        </div>
+                        <div class="relative flex-1 min-h-[200px] w-full flex items-center justify-center pb-4">
+                            <canvas id="trafficChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions Table -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-8">
+                    <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+                        <h2 class="text-lg font-semibold text-slate-900">Recent Transactions</h2>
+                        <a href="#" class="text-sm font-medium text-brand-600 hover:text-brand-700">View All</a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-600">
+                            <thead class="bg-slate-50 text-slate-500 font-medium border-b border-slate-200 uppercase text-xs tracking-wider">
+                                <tr>
+                                    <th class="px-6 py-4">Transaction ID</th>
+                                    <th class="px-6 py-4">Customer</th>
+                                    <th class="px-6 py-4">Date</th>
+                                    <th class="px-6 py-4">Amount</th>
+                                    <th class="px-6 py-4">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr class="hover:bg-slate-50 transition-colors">
+                                    <td class="px-6 py-4 font-medium text-slate-900">#TRX-9482</td>
+                                    <td class="px-6 py-4 flex items-center gap-3">
+                                        <img src="https://placehold.co/100x100/e2e8f0/475569?text=SM" class="w-8 h-8 rounded-full" alt="avatar">
+                                        Sarah Miller
+                                    </td>
+                                    <td class="px-6 py-4">Oct 24, 2023</td>
+                                    <td class="px-6 py-4 font-medium text-slate-900">$120.00</td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                                            Completed
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 transition-colors">
+                                    <td class="px-6 py-4 font-medium text-slate-900">#TRX-9481</td>
+                                    <td class="px-6 py-4 flex items-center gap-3">
+                                        <img src="https://placehold.co/100x100/e2e8f0/475569?text=JD" class="w-8 h-8 rounded-full" alt="avatar">
+                                        John Doe
+                                    </td>
+                                    <td class="px-6 py-4">Oct 24, 2023</td>
+                                    <td class="px-6 py-4 font-medium text-slate-900">$849.50</td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+                                            Pending
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 transition-colors">
+                                    <td class="px-6 py-4 font-medium text-slate-900">#TRX-9480</td>
+                                    <td class="px-6 py-4 flex items-center gap-3">
+                                        <img src="https://placehold.co/100x100/e2e8f0/475569?text=AR" class="w-8 h-8 rounded-full" alt="avatar">
+                                        Alice Robertson
+                                    </td>
+                                    <td class="px-6 py-4">Oct 23, 2023</td>
+                                    <td class="px-6 py-4 font-medium text-slate-900">$45.00</td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                                            Completed
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 transition-colors">
+                                    <td class="px-6 py-4 font-medium text-slate-900">#TRX-9479</td>
+                                    <td class="px-6 py-4 flex items-center gap-3">
+                                        <img src="https://placehold.co/100x100/e2e8f0/475569?text=MS" class="w-8 h-8 rounded-full" alt="avatar">
+                                        Michael Smith
+                                    </td>
+                                    <td class="px-6 py-4">Oct 23, 2023</td>
+                                    <td class="px-6 py-4 font-medium text-slate-900">$2,400.00</td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-100 text-rose-800">
+                                            Cancelled
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <footer class="text-center text-sm text-slate-500 pb-4">
+                    &copy; 2023 Admin Dashboard. All rights reserved.
+                </footer>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Sidebar Toggle Logic for Mobile
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('mobile-overlay');
+
+        function toggleSidebar() {
+            const isClosed = sidebar.classList.contains('-translate-x-full');
+            if (isClosed) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // Initialize Chart.js styling defaults
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#64748b'; // slate-500
+        Chart.defaults.scale.grid.color = '#f1f5f9'; // slate-100
+        
+        // Setup Revenue Chart (Line Chart)
+        const ctxRevenue = document.getElementById('revenueChart').getContext('2d');
+        
+        // Gradient for line chart
+        const gradient = ctxRevenue.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(59, 130, 246, 0.5)'); // brand-500 with opacity
+        gradient.addColorStop(1, 'rgba(59, 130, 246, 0.0)'); 
+
+        new Chart(ctxRevenue, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
+                datasets: [{
+                    label: 'Revenue',
+                    data: [12000, 19000, 15000, 22000, 18000, 28000, 24000, 32000, 35000],
+                    borderColor: '#3b82f6', // brand-500
+                    backgroundColor: gradient,
+                    borderWidth: 2,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#3b82f6',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    fill: true,
+                    tension: 0.4 // Smooth curves
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false // Hide default legend
+                    },
+                    tooltip: {
+                        backgroundColor: '#1e293b',
+                        padding: 12,
+                        titleFont: { size: 13, weight: 'normal' },
+                        bodyFont: { size: 14, weight: 'bold' },
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) { label += ': '; }
+                                if (context.parsed.y !== null) {
+                                    label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(context.parsed.y);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        border: { display: false },
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + (value / 1000) + 'k';
+                            }
+                        }
+                    },
+                    x: {
+                        border: { display: false },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // Setup Traffic Sources Chart (Doughnut Chart)
+        const ctxTraffic = document.getElementById('trafficChart').getContext('2d');
+        new Chart(ctxTraffic, {
+            type: 'doughnut',
+            data: {
+                labels: ['Direct', 'Social', 'Referral', 'Organic'],
+                datasets: [{
+                    data: [45, 25, 20, 10],
+                    backgroundColor: [
+                        '#3b82f6', // brand-500
+                        '#10b981', // emerald-500
+                        '#f59e0b', // amber-500
+                        '#8b5cf6'  // violet-500
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20,
+                            font: { size: 12 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1e293b',
+                        padding: 12,
+                        callbacks: {
+                            label: function(context) {
+                                return ` ${context.label}: ${context.parsed}%`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
